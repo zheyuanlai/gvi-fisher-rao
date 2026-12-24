@@ -55,25 +55,75 @@ thead th, thead td { border: 0; color: var(--soft); font-weight: 400; font-size:
 .lean { font-size: 16px }
 code, pre { font: 14.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
 
-figure { margin: 52px 0 0 }
-.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 14px }
-.panels svg { display: block; width: 100%; height: auto }
-figcaption { color: var(--soft); font-size: 15px; max-width: 85ch }
+/* Interactive section, in the colors of the video */
+#demo { padding-block: clamp(32px, 3.5vw, 48px); background: #000; color: #f3f6f6; color-scheme: dark; overflow: auto }
+#demo a, #demo summary { color: #ffdf6b }
+.bar, .play, .row, .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.bar h2 { margin-right: auto }
+.tabs { border: 0; margin: 0; padding: 0; gap: 8px }
+.sr, .tabs input { position: absolute; opacity: 0; pointer-events: none }
+.tabs span, #demo button { display: block; padding: 8px 16px; border: 1px solid #56666a; border-radius: 99px; background: none; color: inherit; font: inherit; font-size: 16px; cursor: pointer }
+.tabs :checked + span, #play { background: #ffdf6b !important; border-color: #ffdf6b !important; color: #000 !important }
+.tabs span:hover, #demo button:hover { border-color: #ffdf6b }
+.tabs :focus-visible + span, #demo button:focus-visible, #demo input:focus-visible, #demo canvas:focus-visible, #demo summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+.lab { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 40px); margin: 28px 0 20px }
+#demo canvas { display: block; width: 100% }
+.left { display: flex; flex-direction: column; gap: 14px }
+#stage { flex: 1 1 0; min-height: 520px; cursor: grab }
+#plot { height: 270px; margin: 18px 0 8px; cursor: ew-resize; touch-action: pan-y }
+.controls { min-height: 212px }
+.controls > p { margin: 0 0 12px }
+.controls > label { display: block; margin-top: 8px }
+.controls output { float: right; font-variant-numeric: tabular-nums }
+#demo input { accent-color: #ffdf6b }
+#demo input[type=range] { display: block; width: 100%; height: 26px; margin: 0; cursor: pointer }
+.controls .ends { max-width: none; margin: 0; display: flex; justify-content: space-between; font-size: 15px; color: #a9b5b8 }
+[data-tab="1"] .controls { min-height: 0 }
+[data-tab="1"] #plot { height: 290px }
+b.g { color: #8fb8ff } b.l { color: #6fd08f }
+#demo tr.on > * { background: #ffffff14 }
+.controls .row { margin: 12px 0 0; gap: 20px }
+#demo table { table-layout: fixed; margin: 0; font-size: 16px; font-variant-numeric: tabular-nums }
+#demo th, #demo td { border-color: #26363a; padding: 7px 12px 7px 0; font-weight: 400 }
+#demo thead th { color: #a9b5b8 }
+#demo thead td { width: 45% }
+#demo [data-demo="1"] thead td { width: 38% }
+.key { display: inline-block; width: 22px; border-top: 3px solid; margin-right: 9px; vertical-align: 5px }
+.dash { border-top-style: dashed }
+.dot { border-top-style: dotted }
+.note { margin: 8px 0 0; font-size: 15px; color: #a9b5b8 }
+.note b { color: #f3f6f6; font-weight: 600 }
+.play { flex-wrap: nowrap }
+#play { min-width: 92px }
+#demo .icon { display: grid; place-items: center; width: 42px; height: 42px; padding: 0 }
+.leave, #demo:fullscreen .enter { display: none }
+#demo:fullscreen .leave { display: inline }
+#demo:fullscreen { padding: 32px 4vw; font-size: 19px }
+#demo:fullscreen .lab { min-height: calc(100vh - 194px) }
+#now { min-width: 76px; font-variant-numeric: tabular-nums }
+#demo details { margin-top: 24px }
+#demo details p { margin: 12px 0 }
+#demo summary { cursor: pointer; width: fit-content }
+
 pre { margin: 24px 0 0; padding: 20px; background: #fff; border: 1px solid var(--rule); white-space: pre-wrap; user-select: all; -webkit-user-select: all }
-footer { font-size: 15px; color: var(--soft) }
-footer p { margin: 0 }
-footer.band { padding-block: 32px }
+.cite { position: relative }
+#copy { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; color: var(--teal); font: 15px system-ui, sans-serif; cursor: pointer }
+#copy:hover { border-color: var(--teal) }
+#copy:focus-visible { outline: 3px solid #b8650a; outline-offset: 3px }
+#copy svg, .icon svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 
 @media (max-width: 900px) {
-  header, .two, .result { grid-template-columns: minmax(0, 1fr) }
+  header, .two, .result, .lab { grid-template-columns: minmax(0, 1fr) }
+  .controls { min-height: 0 }
 }
 @media (max-width: 760px) {
-  .panels { grid-template-columns: minmax(0, 1fr) }
+  #stage { min-height: 420px }
+  #demo #full { display: none }
   .katex-display { font-size: .86em }
-  table, tbody, tr, th, td { display: block }
-  thead { display: none }
-  tr { border-top: 1px solid var(--rule); padding: 14px 0 }
-  tbody th, tbody td, .rates td { border: 0; padding: 2px 0 }
+  :is(.rates, .lean), :is(.rates, .lean) :is(tbody, tr, th, td) { display: block }
+  :is(.rates, .lean) thead { display: none }
+  :is(.rates, .lean) tr { border-top: 1px solid var(--rule); padding: 14px 0 }
+  :is(.rates, .lean) :is(th, td) { border: 0; padding: 2px 0 }
   .lean code { overflow-wrap: anywhere }
   .rates td { display: flex; gap: 14px; align-items: center; min-height: 48px }
   .rates td::before { content: attr(data-l); color: var(--soft); font-size: 15px; flex: 0 0 118px }
@@ -116,6 +166,87 @@ footer.band { padding-block: 32px }
       <p>where \(\alpha_P\) and \(\beta_P\) are the best bounds for each \(P\). Every Gaussian target has \(\kappa_{\mathrm{aff}}=1\). The flow does not need to know the best coordinates.</p>
     </div>
   </div>
+</section>
+
+<section class="band" id="demo">
+  <div class="bar">
+    <h2>Try it yourself</h2>
+    <fieldset class="tabs"><legend class="sr">Demo</legend>
+      <label><input type="radio" name="demo" checked><span>Stretch the target</span></label>
+      <label><input type="radio" name="demo"><span>Two phases</span></label>
+      <label><input type="radio" name="demo"><span>Sampling</span></label>
+    </fieldset>
+    <button id="full" class="icon" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="leave" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+  </div>
+
+  <div class="lab">
+    <div class="left">
+      <canvas id="stage" tabindex="0" role="application" aria-label="Maps of the target with the moving Gaussian. Drag, or use the arrow keys, to move the starting point."></canvas>
+      <div class="play"><button id="play" type="button">Play</button><output id="now" aria-live="off"></output><input id="clock" type="range" min="0" max="1000" step="1" value="0" aria-label="Time"></div>
+    </div>
+    <div class="side">
+      <div data-demo="0" class="controls">
+        <p>Stretch the target, or drag the start.</p>
+        <label for="stretch">Stretch <output id="stretchOut"></output><input id="stretch" type="range" min="1" max="10" step="0.1" value="5"></label>
+        <label for="angle">Direction <output id="angleOut"></output><input id="angle" type="range" min="0" max="180" step="1" value="0"></label>
+      </div>
+      <div data-demo="1" class="controls" hidden>
+        <p><b class="g">Global phase</b>, far away: guaranteed time \({\propto\kappa_{\mathrm{aff}}}\).<br><b class="l">Local phase</b>, near the best Gaussian: time \(O(\log\kappa_{\mathrm{aff}})\).</p>
+        <label for="sharp">Condition number \(\kappa_{\mathrm{aff}}\) <output id="kSharp"></output><input id="sharp" type="range" min="0" max="33" step="1" value="28"></label>
+        <p class="ends"><span>low, wide bump</span><span>high, narrow bump</span></p>
+      </div>
+      <div data-demo="2" class="controls" hidden>
+        <p>With \(B\) random samples per iteration, the gap levels off above zero. Sticking the landing (STL) uses the same samples and levels off lower.</p>
+        <label for="batch">Samples per iteration, \(B\) <output id="batchOut"></output><input id="batch" type="range" min="0" max="6" step="1" value="2"></label>
+        <label for="step">Step size, \(\Delta t\) <output id="stepOut"></output><input id="step" type="range" min="-4" max="-2" step="1" value="-3"></label>
+        <p class="row">Update <label><input type="radio" name="kind" checked> Riemannian</label><label><input type="radio" name="kind" id="bregman"> Bregman</label><button id="resample" type="button">New samples</button></p>
+      </div>
+
+      <canvas id="plot" role="img" aria-label="Plot on a log scale over time. The table below gives the values at the current time."></canvas>
+
+      <div data-demo="0">
+        <table><thead><tr><td></td><th scope="col">Gap now</th><th scope="col">Time to 1%</th></tr></thead><tbody>
+          <tr><th scope="row"><i class="key" style="color:#ffdf6b"></i>Fisher–Rao</th><td id="frNow"></td><td id="frTime"></td></tr>
+          <tr><th scope="row"><i class="key dash" style="color:#f0743a"></i>Optimal transport</th><td id="bwNow"></td><td id="bwTime"></td></tr></tbody></table>
+        <p class="note">\(\kappa\) = <b id="kUsual"></b>, \(\kappa_{\mathrm{aff}}\) = <b id="kAffine"></b>. Thin orange line: \(\kappa=7.75\) (no stretch).</p>
+      </div>
+      <div data-demo="1" hidden>
+        <table><thead><tr><td></td><th scope="col">Decay rate</th><th scope="col">Time to 1/10</th></tr></thead><tbody>
+          <tr id="gRow"><th scope="row"><i class="key dot" style="color:#4f8ff7"></i>Guarantee</th><td id="gRate"></td><td id="gTime"></td></tr>
+          <tr id="lRow"><th scope="row"><i class="key" style="color:#3fae6a"></i>Local phase</th><td id="lRate"></td><td id="lTime"></td></tr>
+          <tr><th scope="row"><i class="key" style="color:#ffdf6b"></i>This run</th><td id="nowRate"></td><td id="nowTime"></td></tr></tbody></table>
+        <p class="note">The far view enlarges the Gaussian. While it is narrow, the gap barely moves; then it drops fast.</p>
+      </div>
+      <div data-demo="2" hidden>
+        <table><thead><tr><td></td><th scope="col">Gap now</th><th scope="col">Average gap, last 200</th></tr></thead><tbody>
+          <tr><th scope="row"><i class="key dash" style="color:#b48cf2"></i>Plain</th><td id="plainNow"></td><td id="plainRest"></td></tr>
+          <tr><th scope="row"><i class="key" style="color:#ffdf6b"></i>STL</th><td id="stlNow"></td><td id="stlRest"></td></tr></tbody></table>
+        <p class="note">Thin: the run in the maps. Thick and last column: medians of 20 runs.</p>
+      </div>
+    </div>
+  </div>
+
+  <details><summary>What is computed</summary>
+    <div data-demo="0">
+      <p>The target is the posterior of a Bayesian logistic regression with three observations and a standard normal prior, a small version of the model in Section 7.3:</p>
+      \[V(\theta)=\tfrac12\|\theta\|^2+\sum_{i=1}^3\big[\log(1+e^{x_i^\top\theta})-y_i\,x_i^\top\theta\big].\]
+      <p>The stretch replaces \(V\) by \(V(A^{-1}\theta)\) and the start \((m_0,C_0)\) by \((Am_0,AC_0A^\top)\). Both flows are then solved in the stretched coordinates, without using the invariance. The optimal transport (Bures–Wasserstein) flow is</p>
+      \[\dot m_t=-\mathbb E_{\rho_{a_t}}[\nabla V],\qquad \dot C_t=2I-H_tC_t-C_tH_t,\qquad H_t=\mathbb E_{\rho_{a_t}}[\nabla^2V].\]
+      <p>Colored ellipses: one and two standard deviations of the current Gaussian. White dotted ellipse: one standard deviation of the best Gaussian. The data are \(x_1=(4,3)\), \(x_2=(3,-4)\), \(x_3=(1,1)\) and \(y_i=1\), and the start has \(C_0=0.08\,I\).</p>
+    </div>
+    <div data-demo="1" hidden>
+      <p>This is the example of Section 7.2, a one-dimensional target with a curvature bump at \(b\):</p>
+      \[V_b''(x)=b^{-2}+A_be^{-b^2(x-b)^2/2},\qquad \kappa_{\mathrm{aff}}=\kappa_\star=1+b^2A_b.\]
+      <p>\(A_b\) and the linear term of \(V_b\) are chosen so that the best Gaussian is \(\mathcal N(0,1)\). The slider changes \(b\) from 1.2 to 4.5. The run starts at \(m_0=-3b\sqrt{\kappa_{\mathrm{aff}}}\) unless you move it, with variance \(1/V_b''(b)\).</p>
+      <p><b>Global phase.</b> Theorem 3.4 gives \(\Delta(a_t)\le e^{-2t/\kappa_{\mathrm{aff}}}\Delta_0\) from any starting mean. The decay rate \(-\frac{\mathrm d}{\mathrm dt}\log\Delta(a_t)\) never falls below \(2/\kappa_{\mathrm{aff}}\), and from far away it starts close to this bound. It then rises as the variance grows, for a while even above the local rate.</p>
+      <p><b>Local phase.</b> Near the best Gaussian the decay rate tends to \(2\gamma_\star\), where \(\gamma_\star\) is the slowest decay rate of the flow linearized there. In this example \(1/\gamma_\star\sim\log\kappa_\star\), which attains the logarithm in Theorem 1.4. The local phase is drawn from the time after which the decay rate stays within 10% of \(2\gamma_\star\).</p>
+    </div>
+    <div data-demo="2" hidden>
+      <p>The target is the one in the first demo, without a stretch. With \(X_j=m+C^{1/2}\xi_j\) and independent \(\xi_j\sim\mathcal N(0,I)\), the updates of Theorem 1.2 use</p>
+      \[\widehat g_{\mathrm{plain}}=-\frac1B\sum_{j=1}^B\nabla V(X_j),\qquad \widehat g_{\mathrm{STL}}=-\frac1B\sum_{j=1}^B\big[\nabla V(X_j)-C^{-1/2}\xi_j\big],\qquad \widehat H=\frac1B\sum_{j=1}^B\nabla^2V(X_j)\]
+      <p>in place of \(-\mathbb E_{\rho_a}[\nabla V]\) and \(\mathbb E_{\rho_a}[\nabla^2V]\).</p>
+    </div>
+  </details>
 </section>
 
 <section class="band wash">
@@ -165,34 +296,6 @@ footer.band { padding-block: 32px }
 </section>
 
 <section class="band">
-  <h2>Experiments</h2>
-  <figure>
-    <h3>Fisher–Rao curves do not move when the target is stretched</h3>
-    <div class="panels">
-      <svg viewBox="0 0 365 282" role="img" aria-label="Log-scale plot of the normalized objective gap against time. One Fisher–Rao curve covers all condition numbers. The Bures–Wasserstein curves flatten as the condition number grows from 1 to 100."><image href="affine_invariance.svg" width="728.4" height="282"/></svg>
-      <svg viewBox="365 0 363.4 282" role="img" aria-label="Log-scale plot of the normalized objective gap against iterations. The Riemannian and Bregman updates reach 1e-9 within 30 iterations for every stretch. The Bures–Wasserstein scheme does so only at stretch 1 and barely decreases at 10 and 100."><image href="affine_invariance.svg" width="728.4" height="282"/></svg>
-    </div>
-    <figcaption>Normalized objective gap. (a) Fisher–Rao and Bures–Wasserstein (BW, optimal transport) flows for Gaussian targets stretched to condition number \(\kappa=1,10,100\). (b) Riemannian, Bregman and BW forward–backward (BW–FB) updates for one log-cosh target under linear maps with condition number \(s=1,10,100\); the Riemannian and Bregman curves are the same for all \(s\).</figcaption>
-  </figure>
-  <figure>
-    <h3>The local rate is much faster than the global bound</h3>
-    <div class="panels">
-      <svg viewBox="0 0 363 282" role="img" aria-label="Log-scale plot of the objective gap against time for two starting points. The far start stays flat until about time 10 and then drops. Both curves end parallel to the local slope."><image href="global_local_rates.svg" width="728.4" height="282"/></svg>
-      <svg viewBox="363 0 365.4 282" role="img" aria-label="Log-scale plot of the decay exponent against time. The far start begins near the global bound of about 2e-5. Both starts settle at about 0.24."><image href="global_local_rates.svg" width="728.4" height="282"/></svg>
-    </div>
-    <figcaption>A one-dimensional target with a curvature bump at \(b=4\), \(\kappa_{\mathrm{aff}}=\kappa_\star\approx1.15\times10^5\). (a) Objective gaps from a start at the bump and a far start. (b) Decay exponents. The far start begins at \(1.83\times10^{-5}\), close to the global lower bound \(2/\kappa_{\mathrm{aff}}\approx1.74\times10^{-5}\). Both approach the local exponent \(2\gamma_\star\approx0.241\), more than four orders of magnitude larger.</figcaption>
-  </figure>
-  <figure>
-    <h3>On logistic regression, sticking the landing cuts the residual gap about fourfold</h3>
-    <div class="panels">
-      <svg viewBox="0 0 383 283" role="img" aria-label="Log-scale plot of the objective gap against iterations. The Riemannian and Bregman updates coincide. The plain estimators level off near 0.045 and the sticking-the-landing estimators near 0.011."><image href="logistic_regression.svg" width="757.2" height="309.3"/></svg>
-      <svg viewBox="383 0 383 283" role="img" aria-label="The same plot against update time. The Bregman updates reach each level sooner than the Riemannian updates."><image href="logistic_regression.svg" width="757.2" height="309.3"/></svg>
-    </div>
-    <figcaption>Stochastic updates for Bayesian logistic regression on the Ionosphere dataset (281 observations, \(d=34\)), batch size \(16\), step size \(1/16\). Medians over 20 seeds, with bands from the 10th to the 90th percentile. Solid blue is the Riemannian update and dashed orange the Bregman update; curves with circles use the plain estimator and curves without use sticking the landing (STL). With STL, the Bregman update, which avoids the matrix exponential, costs about 29% less time per iteration than the Riemannian update.</figcaption>
-  </figure>
-</section>
-
-<section class="band wash">
   <h2>Proofs checked in Lean</h2>
   <p style="margin-top:16px">Everything in the paper except the numerical experiments is formalized in Lean 4 with Mathlib: the definitions, the results and the displayed steps of their proofs, for arXiv version 1. There is no <code>sorry</code> (Lean's placeholder for a missing proof), and every declaration depends only on Lean's standard axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
   <p>The Lean statements and proofs were written by Claude (Anthropic) from the TeX source of the paper, and separate AI agents compared the statements with the paper.</p>
@@ -219,21 +322,32 @@ footer.band { padding-block: 32px }
   <p>The <a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/README.md">Lean README</a> has the full list, including the lemmas of the appendices, and the build instructions.</p>
 </section>
 
-<section class="band">
+<section class="band wash">
   <h2>Citation</h2>
-<pre>@article{lai2026affine,
+<div class="cite">
+<button id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM15 9V3H3v12h6"/></svg><span aria-live="polite">Copy</span></button>
+<pre id="bibtex">@article{lai2026affine,
   title   = {Affine invariant convergence of {Fisher--Rao} gradient flows and their
              discretizations for {Gaussian} variational inference},
   author  = {Lai, Zheyuan and Chen, Yifan},
   journal = {arXiv preprint arXiv:2612.16109},
   year    = {2026}
 }</pre>
+</div>
 </section>
 </main>
 
-<footer class="band wash"><p>The video was made with Claude Opus 5.6.</p></footer>
-
+<script defer src="flows.js"></script>
+<script defer src="demo.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+<script>
+document.getElementById('copy').onclick = async e => {
+  const label = e.currentTarget.querySelector('span'), pre = document.getElementById('bibtex');
+  try { await navigator.clipboard.writeText(pre.textContent); label.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(pre); label.textContent = 'Selected'; }        // no clipboard access: leave it selected
+  setTimeout(() => { label.textContent = 'Copy'; }, 2000);
+};
+</script>
 </body>
 </html>
