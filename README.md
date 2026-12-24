@@ -16,3 +16,9 @@ Install the necessary Python packages via
 pip install numpy scipy matplotlib threadpoolctl jupyterlab
 ```
 and execute the Python notebooks.
+
+---
+
+### Lean formalization
+
+The theorems, propositions, lemmas and corollaries of the paper are proved in Lean 4 with Mathlib in [lean](lean/README.md).
