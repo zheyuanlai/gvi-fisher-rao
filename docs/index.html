@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affine invariant convergence of Fisher–Rao gradient flows</title>
+<meta name="description" content="Convergence of the natural-gradient flow and its discretizations for Gaussian variational inference: paper, video explainer, code and Lean proofs.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Affine invariant convergence of Fisher–Rao gradient flows and their discretizations for Gaussian variational inference">
+<meta property="og:description" content="Paper, video explainer, code and Lean proofs. Zheyuan Lai and Yifan Chen.">
+<meta property="og:image" content="https://zheyuanlai.github.io/gvi-fisher-rao/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6'/><ellipse cx='16' cy='16' rx='12' ry='6' fill='none' stroke='%23ffdf6b' stroke-width='2.5' transform='rotate(-25 16 16)'/><circle cx='16' cy='16' r='2.2' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<style>
+:root { color-scheme: light; --ink: #14181a; --soft: #51595d; --rule: #d9dfe1; --teal: #0b626c; --wash: #eef5f6 }
+* { box-sizing: border-box; min-width: 0 }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+/* KaTeX's text face is Computer Modern: the lettering of the paper and the video. */
+h1, h2, h3 { font-family: KaTeX_Main, "Latin Modern Roman", Georgia, serif; font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance }
+.nb { white-space: nowrap }
+h2 { font-size: clamp(30px, 3.4vw, 40px) }
+h3 { font-size: 24px }
+p { margin: 0 0 1em; max-width: 68ch }
+a { color: var(--teal); text-underline-offset: 3px }
+a:focus-visible { outline: 3px solid #b8650a; outline-offset: 3px }
+.band { padding: clamp(40px, 5.5vw, 80px) max(16px, 4vw, calc((100vw - 1200px) / 2)) }
+.wash { background: var(--wash) }
+.soft { color: var(--soft) }
+.katex { font-size: 1.12em }
+.katex-display { margin: .9em 0; padding: 2px 0; overflow-x: auto; overflow-y: hidden }
+
+header { background: #000; color: #f3f6f6; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 56px); align-items: center }
+h1 { font-size: clamp(31px, 3.3vw, 44px) }
+header a { color: #ffdf6b }
+header p { margin: 1.1em 0 0 }
+.links { display: flex; flex-wrap: wrap; gap: 10px }
+.links a { padding: 9px 18px; border: 1px solid #ffdf6b; border-radius: 99px; text-decoration: none }
+.links a:first-child, .links a:hover { background: #ffdf6b; color: #000 }
+video { display: block; width: 100%; height: auto; background: #000 }
+.under { font-size: 15px; color: #b9c4c6 }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin-top: 32px }
+.result { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px clamp(24px, 4vw, 56px); padding: 30px 0; border-top: 1px solid var(--rule) }
+.result:last-child { padding-bottom: 0 }
+.result p:last-child { margin: 0 }
+.tag { font-size: 15px; color: var(--soft); margin: 6px 0 0 }
+
+table { border-collapse: collapse; width: 100%; margin: 28px 0 }
+th, td { text-align: left; vertical-align: top; padding: 12px 20px 12px 0; border-top: 1px solid var(--rule) }
+th { font-weight: 600 }
+thead th, thead td { border: 0; color: var(--soft); font-weight: 400; font-size: 15px }
+.rates td { padding-block: 18px }
+.lean { font-size: 16px }
+code, pre { font: 14.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+
+figure { margin: 52px 0 0 }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 14px }
+.panels svg { display: block; width: 100%; height: auto }
+figcaption { color: var(--soft); font-size: 15px; max-width: 85ch }
+pre { margin: 24px 0 0; padding: 20px; background: #fff; border: 1px solid var(--rule); white-space: pre-wrap; user-select: all; -webkit-user-select: all }
+footer { font-size: 15px; color: var(--soft) }
+footer p { margin: 0 }
+footer.band { padding-block: 32px }
+
+@media (max-width: 900px) {
+  header, .two, .result { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 760px) {
+  .panels { grid-template-columns: minmax(0, 1fr) }
+  .katex-display { font-size: .86em }
+  table, tbody, tr, th, td { display: block }
+  thead { display: none }
+  tr { border-top: 1px solid var(--rule); padding: 14px 0 }
+  tbody th, tbody td, .rates td { border: 0; padding: 2px 0 }
+  .lean code { overflow-wrap: anywhere }
+  .rates td { display: flex; gap: 14px; align-items: center; min-height: 48px }
+  .rates td::before { content: attr(data-l); color: var(--soft); font-size: 15px; flex: 0 0 118px }
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div>
+    <h1>Affine invariant convergence of <span class="nb">Fisher–Rao</span> gradient flows and their discretizations for Gaussian variational inference</h1>
+    <p><a href="https://zheyuanlai.github.io">Zheyuan Lai</a>, National University of Singapore<br>
+       <a href="https://yifanc96.github.io">Yifan Chen</a>, University of California, Los Angeles</p>
+    <p class="links">
+      <a href="https://arxiv.org/abs/2612.16109">Paper</a>
+      <a href="https://github.com/zheyuanlai/gvi-fisher-rao">Code</a>
+      <a href="https://github.com/zheyuanlai/gvi-fisher-rao/tree/main/lean">Lean proofs</a>
+    </p>
+  </div>
+  <div>
+    <video controls playsinline preload="none" poster="poster.jpg" width="1920" height="1080" src="explainer.mp4" aria-label="10-minute video explainer of the paper, with subtitles"></video>
+    <p class="under">A 10-minute explainer with subtitles, also <a href="https://x.com/ryanzylai/status/2135644234057474465">on X</a>.</p>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <h2>Stretching the coordinates does not slow the natural gradient</h2>
+  <div class="two">
+    <div>
+      <p>Gaussian variational inference approximates a target density \(\pi\propto e^{-V}\) by the Gaussian \(\mathcal N(m,C)\) that minimizes the KL divergence \(\mathrm{KL}(\mathcal N(m,C)\,\|\,\pi)\). The Fisher–Rao gradient flow of this objective, also called the natural-gradient flow, is</p>
+      \[\begin{aligned}\dot m_t&=-C_t\,\mathbb E_{\rho_{a_t}}[\nabla V],\\ \dot C_t&=C_t-C_t\,\mathbb E_{\rho_{a_t}}[\nabla^2V]\,C_t,\end{aligned}\]
+      <p>where \(a_t=(m_t,C_t)\) and \(\rho_{a_t}=\mathcal N(m_t,C_t)\). The covariance acts as an adaptive preconditioner for the mean, and its inverse tracks the average Hessian.</p>
+    </div>
+    <div>
+      <p>The flow is affine invariant. If an invertible map \(\theta\mapsto A\theta+b\) is applied to the target and to the initial Gaussian, the whole trajectory moves with it and the objective values stay the same:</p>
+      \[(m_t,C_t)\longmapsto(Am_t+b,\;AC_tA^\top).\]
+      <p>The usual condition number changes under such a map, so it is the wrong measure of difficulty. We use the condition number in the best linear coordinates,</p>
+      \[\begin{gathered}\kappa_{\mathrm{aff}}=\inf_{P\succ0}\frac{\beta_P}{\alpha_P},\\ \alpha_PP^{-1}\preceq\nabla^2V(\theta)\preceq\beta_PP^{-1}\ \text{ for all }\theta,\end{gathered}\]
+      <p>where \(\alpha_P\) and \(\beta_P\) are the best bounds for each \(P\). Every Gaussian target has \(\kappa_{\mathrm{aff}}=1\). The flow does not need to know the best coordinates.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band wash">
+  <h2>Main results</h2>
+  <p style="margin-top:16px">Assume that \(V\) is \(C^2\) on \(\mathbb R^d\) with \(\alpha I\preceq\nabla^2V\preceq\beta I\) and \(0<\alpha\le\beta<\infty\). The objective gap \(\Delta(a)\) is the KL divergence at \(a=(m,C)\) minus its minimum, \(\Delta_0\) is the initial gap, and \(\kappa_\star\) is the condition number in the coordinates where the optimal Gaussian is standard normal. The statements are the informal versions from the introduction of the paper.</p>
+
+  <table class="rates" aria-label="Summary of the rates">
+    <thead><tr><td></td><th scope="col">Flow: time</th><th scope="col">Updates: iterations</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">From any mean with<br>inverse-Hessian covariance, to reach gap \(\varepsilon\)</th>
+          <td data-l="Flow: time">\(\dfrac{\kappa_{\mathrm{aff}}}{2}\log\dfrac{\Delta_0}{\varepsilon}\)</td>
+          <td data-l="Updates: iterations">\(O\!\left(\kappa_{\mathrm{aff}}^2\log\dfrac{\Delta_0}{\varepsilon}\right)\)</td></tr>
+      <tr><th scope="row">Near the optimum in fixed dimension,<br>to cut the gap by a fixed factor</th>
+          <td data-l="Flow: time">\(O(\log(e\kappa_\star))\)</td>
+          <td data-l="Updates: iterations">\(O(\log^2(e\kappa_\star))\)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="result">
+    <div><h3>The flow converges at a rate set by \(\kappa_{\mathrm{aff}}\)</h3><p class="tag">Theorem 1.1</p></div>
+    <div><p>Choose any \(m_0\) and initialize \(C_0=(\nabla^2V(m_0))^{-1}\). Then, for every \(t\ge0\),</p>
+      \[\Delta(a_t)\le e^{-2t/\kappa_{\mathrm{aff}}}\Delta_0.\]
+      <p>The flow also converges from any other \(C_0\succ0\), and a small \(C_0\) adds only a logarithmic delay.</p></div>
+  </div>
+  <div class="result">
+    <div><h3>Two affine invariant updates converge globally</h3><p class="tag">Theorem 1.2</p></div>
+    <div><p>With step size \(\Delta t\) and \(H_n=\mathbb E_{\rho_{a_n}}[\nabla^2V]\), both updates move the mean by \({m_{n+1}=m_n-\Delta t\,C_n\mathbb E_{\rho_{a_n}}[\nabla V]}\). They differ in the covariance:</p>
+      \[\begin{aligned}&\text{Riemannian:}\\&C_{n+1}=C_n^{1/2}\exp\!\big(\Delta t\,[I-C_n^{1/2}H_nC_n^{1/2}]\big)C_n^{1/2},\\[6pt]&\text{Bregman:}\\&C_{n+1}=(1+\Delta t)\,(C_n^{-1}+\Delta t\,H_n)^{-1}.\end{aligned}\]
+      <p>From any mean \(m_0\) with \(C_0=(\nabla^2V(m_0))^{-1}\), exact expectations and step size \({\Delta t=1/(2\kappa_{\mathrm{aff}})}\), either update satisfies</p>
+      \[\Delta(a_n)\le\Big(1-\frac{2}{9\kappa_{\mathrm{aff}}^2}\Big)^{n}\Delta_0.\]
+      <p>For the prescribed step size, the quadratic dependence on \(\kappa_{\mathrm{aff}}\) is sharp.</p></div>
+  </div>
+  <div class="result">
+    <div><h3>Sampled expectations are enough</h3><p class="tag">Theorem 1.3</p></div>
+    <div><p>Start as in Theorem 1.2, and replace the expectations by averages over independent samples from the current Gaussian. For \(0<\varepsilon<\Delta_0\), a suitable fixed step size and batch size give \(\mathbb E[\Delta(a_N)]\le\varepsilon\) using</p>
+      \[O\!\left[\left(\kappa_{\mathrm{aff}}^3+\frac{\kappa_{\mathrm{aff}}^4d}{\varepsilon}\right)\log\frac{2\Delta_0}{\varepsilon}\right]\]
+      <p>evaluations of \(\nabla V\) and \(\nabla^2V\). Sticking the landing, a variance reduction that uses the known Gaussian score, lowers the bound on the residual gap at a fixed batch size.</p></div>
+  </div>
+  <div class="result">
+    <div><h3>Near the optimum, the dependence on conditioning is polylogarithmic in fixed dimension</h3><p class="tag">Theorem 1.4</p></div>
+    <div><p>For a sufficiently small initial gap \(\Delta_0\) and a numerical constant \(c>0\), the flow satisfies, for every \(t\ge0\),</p>
+      \[\begin{gathered}\Delta(a_t)\le e^{-ct/D}\,\Delta_0,\\ D=\min\{\sqrt{\kappa_\star},\,\log(e\kappa_\star)+\sqrt{d\log(e\kappa_\star)}\}.\end{gathered}\]
+      <p>Both updates, with exact expectations and a suitable local step, satisfy, for every \(n\ge0\),</p>
+      \[\begin{gathered}\Delta(a_n)\le e^{-cn/D'}\,\Delta_0,\\ D'=\min\{\kappa_\star,\,\log^2(e\kappa_\star)+d\log(e\kappa_\star)\}.\end{gathered}\]
+      <p>Examples in which \(d\) and \(\kappa_\star\) grow together attain both arguments of each minimum.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Experiments</h2>
+  <figure>
+    <h3>Fisher–Rao curves do not move when the target is stretched</h3>
+    <div class="panels">
+      <svg viewBox="0 0 365 282" role="img" aria-label="Log-scale plot of the normalized objective gap against time. One Fisher–Rao curve covers all condition numbers. The Bures–Wasserstein curves flatten as the condition number grows from 1 to 100."><image href="affine_invariance.svg" width="728.4" height="282"/></svg>
+      <svg viewBox="365 0 363.4 282" role="img" aria-label="Log-scale plot of the normalized objective gap against iterations. The Riemannian and Bregman updates reach 1e-9 within 30 iterations for every stretch. The Bures–Wasserstein scheme does so only at stretch 1 and barely decreases at 10 and 100."><image href="affine_invariance.svg" width="728.4" height="282"/></svg>
+    </div>
+    <figcaption>Normalized objective gap. (a) Fisher–Rao and Bures–Wasserstein (BW, optimal transport) flows for Gaussian targets stretched to condition number \(\kappa=1,10,100\). (b) Riemannian, Bregman and BW forward–backward (BW–FB) updates for one log-cosh target under linear maps with condition number \(s=1,10,100\); the Riemannian and Bregman curves are the same for all \(s\).</figcaption>
+  </figure>
+  <figure>
+    <h3>The local rate is much faster than the global bound</h3>
+    <div class="panels">
+      <svg viewBox="0 0 363 282" role="img" aria-label="Log-scale plot of the objective gap against time for two starting points. The far start stays flat until about time 10 and then drops. Both curves end parallel to the local slope."><image href="global_local_rates.svg" width="728.4" height="282"/></svg>
+      <svg viewBox="363 0 365.4 282" role="img" aria-label="Log-scale plot of the decay exponent against time. The far start begins near the global bound of about 2e-5. Both starts settle at about 0.24."><image href="global_local_rates.svg" width="728.4" height="282"/></svg>
+    </div>
+    <figcaption>A one-dimensional target with a curvature bump at \(b=4\), \(\kappa_{\mathrm{aff}}=\kappa_\star\approx1.15\times10^5\). (a) Objective gaps from a start at the bump and a far start. (b) Decay exponents. The far start begins at \(1.83\times10^{-5}\), close to the global lower bound \(2/\kappa_{\mathrm{aff}}\approx1.74\times10^{-5}\). Both approach the local exponent \(2\gamma_\star\approx0.241\), more than four orders of magnitude larger.</figcaption>
+  </figure>
+  <figure>
+    <h3>On logistic regression, sticking the landing cuts the residual gap about fourfold</h3>
+    <div class="panels">
+      <svg viewBox="0 0 383 283" role="img" aria-label="Log-scale plot of the objective gap against iterations. The Riemannian and Bregman updates coincide. The plain estimators level off near 0.045 and the sticking-the-landing estimators near 0.011."><image href="logistic_regression.svg" width="757.2" height="309.3"/></svg>
+      <svg viewBox="383 0 383 283" role="img" aria-label="The same plot against update time. The Bregman updates reach each level sooner than the Riemannian updates."><image href="logistic_regression.svg" width="757.2" height="309.3"/></svg>
+    </div>
+    <figcaption>Stochastic updates for Bayesian logistic regression on the Ionosphere dataset (281 observations, \(d=34\)), batch size \(16\), step size \(1/16\). Medians over 20 seeds, with bands from the 10th to the 90th percentile. Solid blue is the Riemannian update and dashed orange the Bregman update; curves with circles use the plain estimator and curves without use sticking the landing (STL). With STL, the Bregman update, which avoids the matrix exponential, costs about 29% less time per iteration than the Riemannian update.</figcaption>
+  </figure>
+</section>
+
+<section class="band wash">
+  <h2>Proofs checked in Lean</h2>
+  <p style="margin-top:16px">Everything in the paper except the numerical experiments is formalized in Lean 4 with Mathlib: the definitions, the results and the displayed steps of their proofs, for arXiv version 1. There is no <code>sorry</code> (Lean's placeholder for a missing proof), and every declaration depends only on Lean's standard axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+  <p>The Lean statements and proofs were written by Claude (Anthropic) from the TeX source of the paper, and separate AI agents compared the statements with the paper.</p>
+  <table class="lean" aria-label="Main results and their Lean theorems">
+    <thead><tr><th scope="col">Paper</th><th scope="col">Result</th><th scope="col">Lean</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Theorem 1.1</th><td>Convergence of the flow, informal</td><td><code>flow_hessian_init</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Main.lean">Main</a>), <code>globalTime_le_hessian_init</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/ConvergenceComplements.lean">ConvergenceComplements</a>)</td></tr>
+      <tr><th scope="row">Theorem 1.2</th><td>Convergence of the two updates, informal</td><td><code>riem_hessian_init</code>, <code>breg_hessian_init</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Main.lean">Main</a>), <code>globalCount_hessian_init</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/ConvergenceComplements.lean">ConvergenceComplements</a>)</td></tr>
+      <tr><th scope="row">Theorems 1.3 and 5.3</th><td>Convergence and evaluation count with sampled expectations</td><td><code>stochastic_convergence</code>, <code>stochastic_complexity</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Stochastic.lean">Stochastic</a>), <code>stochastic_complexity_integrable</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/InvarianceComplements.lean">InvarianceComplements</a>)</td></tr>
+      <tr><th scope="row">Theorem 1.4</th><td>Convergence near the optimum, informal</td><td><code>local_rates</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Complements.lean">Complements</a>)</td></tr>
+      <tr><th scope="row">Proposition 2.3</th><td>Affine equivariance</td><td><code>objective_pull</code>, <code>isFlow_pull</code>, <code>riemUpdate_iterate_pull</code>, <code>bregUpdate_iterate_pull</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Affine.lean">Affine</a>), <code>metricInner_pull</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Complements.lean">Complements</a>)</td></tr>
+      <tr><th scope="row">Definition 2.4, Proposition 2.5, (2.14)</th><td>The condition number \(\kappa_{\mathrm{aff}}\)</td><td><code>kappaAff_isLeast</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/ConditionNumbers.lean">ConditionNumbers</a>), <code>kappaAff_pull</code>, <code>exists_kappaAff</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Kappa.lean">Kappa</a>), <code>kappa_comparison</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Main.lean">Main</a>)</td></tr>
+      <tr><th scope="row">Theorem 3.4</th><td>Global convergence of the flow</td><td><code>flow_hessian_init</code>, <code>flow_arbitrary_init</code>, <code>flow_time</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Main.lean">Main</a>), <code>globalTime_le</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/ConvergenceComplements.lean">ConvergenceComplements</a>)</td></tr>
+      <tr><th scope="row">Theorem 4.1</th><td>Global convergence of the updates, Hessian initialization</td><td><code>riem_hessian_init</code>, <code>breg_hessian_init</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Main.lean">Main</a>)</td></tr>
+      <tr><th scope="row">Theorem 4.2</th><td>Global convergence of the updates, arbitrary initialization</td><td><code>riem_arbitrary_init</code>, <code>breg_arbitrary_init</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Main.lean">Main</a>), <code>globalCount_le</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/ConvergenceComplements.lean">ConvergenceComplements</a>)</td></tr>
+      <tr><th scope="row">Theorem 4.3</th><td>Sharpness of \(\kappa_{\mathrm{aff}}^2\) for the prescribed steps</td><td><code>fixed_step_sharp</code>, <code>fixed_step_iterations</code>, <code>fixedStepV_sharp</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/FixedStepExample.lean">FixedStepExample</a>)</td></tr>
+      <tr><th scope="row">Proposition 5.1</th><td>Sampling variance, plain and STL</td><td><code>samplingVar_plain_le</code>, <code>samplingVar_stl_le</code>, <code>samplingVar_sub</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/Sampling.lean">Sampling</a>)</td></tr>
+      <tr><th scope="row">Proposition 5.2</th><td>Sharp bound on the Hessian variance</td><td><code>hessVar_le</code>, <code>hessVar_optimal</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/HessianVariance.lean">HessianVariance</a>), <code>hessianSharpV_sharp</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/HessianExample.lean">HessianExample</a>)</td></tr>
+      <tr><th scope="row">Theorem 6.1</th><td>Local spectral bounds</td><td><code>spectral_comparison</code>, <code>gammaStar_gt</code>, <code>local_spectral_bounds</code>, <code>local_spectral_condition</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/LocalSpectral.lean">LocalSpectral</a>)</td></tr>
+      <tr><th scope="row">Theorem 6.5</th><td>Sharp local rates</td><td><code>local_sharp_dimension</code>, <code>local_sharp_conditioning</code>, and for the potentials of Appendix D.4 <code>sharp_dimension</code>, <code>sharp_conditioning</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/SharpRates.lean">SharpRates</a>)</td></tr>
+      <tr><th scope="row">Corollary 6.6, Remark 6.7</th><td>Sharp local iteration counts and stable step sizes</td><td><code>sharp_steps_dimension</code>, <code>sharp_steps_conditioning</code>, <code>no_uniform_step_dimension</code>, <code>no_uniform_step_conditioning</code> (<a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/FisherRaoGVI/SharpRates.lean">SharpRates</a>)</td></tr>
+    </tbody>
+  </table>
+  <p>The <a href="https://github.com/zheyuanlai/gvi-fisher-rao/blob/main/lean/README.md">Lean README</a> has the full list, including the lemmas of the appendices, and the build instructions.</p>
+</section>
+
+<section class="band">
+  <h2>Citation</h2>
+<pre>@article{lai2026affine,
+  title   = {Affine invariant convergence of {Fisher--Rao} gradient flows and their
+             discretizations for {Gaussian} variational inference},
+  author  = {Lai, Zheyuan and Chen, Yifan},
+  journal = {arXiv preprint arXiv:2612.16109},
+  year    = {2026}
+}</pre>
+</section>
+</main>
+
+<footer class="band wash"><p>The video was made with Claude Opus 5.6.</p></footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+</body>
+</html>
